@@ -3,95 +3,178 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Inventario App</title>
+  <title>Inventario App V2 Pro</title>
+  <meta name="theme-color" content="#0f172a">
   <style>
     * {
       box-sizing: border-box;
     }
 
+    :root {
+      --bg1: #0f172a;
+      --bg2: #1e293b;
+      --card: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #ffffff;
+      --muted: #cbd5e1;
+      --muted2: #94a3b8;
+      --success: #4ade80;
+      --warning: #facc15;
+      --danger: #f87171;
+      --primary: #22c55e;
+      --primary-dark: #052e16;
+      --secondary: #e2e8f0;
+      --secondary-dark: #0f172a;
+    }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: white;
+      background: radial-gradient(circle at top left, #1d4ed8 0%, transparent 25%),
+                  radial-gradient(circle at bottom right, #0ea5e9 0%, transparent 25%),
+                  linear-gradient(135deg, var(--bg1), var(--bg2));
+      color: var(--text);
       min-height: 100vh;
+      padding: 16px;
       display: flex;
       justify-content: center;
-      align-items: center;
-      padding: 16px;
+      align-items: flex-start;
     }
 
     .app {
       width: 100%;
-      max-width: 700px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 24px;
+      max-width: 920px;
+      margin-top: 20px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 26px;
       padding: 24px;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+
+    .logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
     }
 
     h1 {
-      margin: 0 0 8px;
-      font-size: 2rem;
-      text-align: center;
+      margin: 0;
+      font-size: 2.2rem;
+      line-height: 1.1;
     }
 
     .sub {
-      text-align: center;
-      color: #cbd5e1;
-      margin-bottom: 22px;
-      font-size: 0.95rem;
+      margin: 8px 0 22px;
+      color: var(--muted);
+      font-size: 1rem;
     }
 
-    .search-box {
+    .search-wrap {
       display: grid;
       grid-template-columns: 1fr auto auto;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     input {
-      padding: 14px 16px;
-      border-radius: 14px;
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 16px;
       border: none;
       outline: none;
-      font-size: 1rem;
+      font-size: 1.05rem;
+      background: #f8fafc;
+      color: #0f172a;
     }
 
     button {
       border: none;
-      border-radius: 14px;
-      padding: 14px 18px;
+      border-radius: 16px;
+      padding: 16px 18px;
       font-size: 1rem;
       font-weight: bold;
       cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.96;
     }
 
     .btn-search {
-      background: #22c55e;
-      color: #052e16;
+      background: var(--primary);
+      color: var(--primary-dark);
     }
 
     .btn-clear {
-      background: #e2e8f0;
-      color: #0f172a;
+      background: var(--secondary);
+      color: var(--secondary-dark);
     }
 
     .status {
-      min-height: 24px;
-      margin-bottom: 16px;
+      min-height: 26px;
       font-weight: bold;
+      margin-bottom: 10px;
     }
 
-    .card {
+    .stats {
       display: none;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 18px;
-      padding: 18px;
-      margin-top: 8px;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .results {
+      display: grid;
+      gap: 14px;
+    }
+
+    .result-card {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+    }
+
+    .card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(134, 239, 172, 0.22);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: bold;
     }
 
     .grid {
@@ -102,69 +185,104 @@
 
     .item {
       background: rgba(255,255,255,0.06);
-      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 16px;
       padding: 12px;
     }
 
     .label {
-      font-size: 0.8rem;
-      color: #94a3b8;
+      font-size: 0.78rem;
+      color: var(--muted2);
       margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
     }
 
     .value {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: bold;
       word-break: break-word;
     }
 
+    .empty-state {
+      display: none;
+      margin-top: 10px;
+      background: rgba(248, 113, 113, 0.08);
+      border: 1px solid rgba(248, 113, 113, 0.18);
+      color: #fecaca;
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      font-weight: bold;
+    }
+
     .footer {
-      margin-top: 18px;
+      margin-top: 22px;
       text-align: right;
-      font-size: 0.78rem;
-      color: #94a3b8;
+      font-size: 0.8rem;
+      color: var(--muted2);
       font-style: italic;
     }
 
-    @media (max-width: 600px) {
-      .search-box {
+    .helper {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: var(--muted2);
+    }
+
+    @media (max-width: 700px) {
+      .search-wrap {
         grid-template-columns: 1fr;
       }
 
       h1 {
-        font-size: 1.5rem;
+        font-size: 1.55rem;
       }
 
       .app {
         padding: 18px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+      }
+
+      .logo {
+        width: 46px;
+        height: 46px;
+        font-size: 24px;
+      }
+
+      .footer {
+        text-align: center;
       }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <h1>📦 Sistema de Ubicación de Inventario</h1>
-    <div class="sub">Busca por número de inventario y encuentra su ubicación exacta</div>
+    <div class="topbar">
+      <div class="logo">📦</div>
+      <div>
+        <h1>Sistema de Ubicación de Inventario</h1>
+        <div class="sub">Versión 2 PRO • Búsqueda inteligente y resultados múltiples</div>
+      </div>
+    </div>
 
-    <div class="search-box">
+    <div class="search-wrap">
       <input type="text" id="inventarioInput" placeholder="Escribe el número de inventario...">
       <button class="btn-search" onclick="buscarInventario()">Buscar</button>
       <button class="btn-clear" onclick="limpiar()">Limpiar</button>
     </div>
 
-    <div class="status" id="status">Cargando base de datos...</div>
+    <div class="helper">💡 Tip: puedes escribir y la búsqueda se hace automáticamente</div>
 
-    <div class="card" id="resultadoCard">
-      <div class="grid">
-        <div class="item"><div class="label">Inventario</div><div class="value" id="rInventario">-</div></div>
-        <div class="item"><div class="label">Góndola</div><div class="value" id="rGondola">-</div></div>
-        <div class="item"><div class="label">Cara</div><div class="value" id="rCara">-</div></div>
-        <div class="item"><div class="label">Columna</div><div class="value" id="rColumna">-</div></div>
-        <div class="item"><div class="label">Fila</div><div class="value" id="rFila">-</div></div>
-        <div class="item"><div class="label">Slot</div><div class="value" id="rSlot">-</div></div>
-        <div class="item"><div class="label">Pos</div><div class="value" id="rPos">-</div></div>
-      </div>
-    </div>
+    <div class="status" id="status">Cargando base de datos...</div>
+    <div class="stats" id="stats"></div>
+
+    <div class="empty-state" id="emptyState">❌ No se encontró el inventario</div>
+
+    <div class="results" id="results"></div>
 
     <div class="footer">
       Desarrollado por Abner Maldonado • Asistido por una red neuronal avanzada
@@ -174,7 +292,9 @@
   <script>
     let baseDatos = [];
     const statusEl = document.getElementById("status");
-    const card = document.getElementById("resultadoCard");
+    const statsEl = document.getElementById("stats");
+    const resultsEl = document.getElementById("results");
+    const emptyStateEl = document.getElementById("emptyState");
     const inventarioInput = document.getElementById("inventarioInput");
 
     async function cargarDatos() {
@@ -193,51 +313,104 @@
 
     function normalizar(valor) {
       if (valor === null || valor === undefined) return "";
-      return String(valor).trim().replace(/\.0$/, "");
+      return String(valor).trim().replace(/\\.0$/, "");
+    }
+
+    function obtenerCampo(item, posiblesNombres) {
+      for (const nombre of posiblesNombres) {
+        if (item[nombre] !== undefined) {
+          return normalizar(item[nombre]);
+        }
+      }
+      return "";
+    }
+
+    function crearCard(item, index) {
+      const inventario = obtenerCampo(item, ["INVENTARIO", "Inventario", "inventario"]);
+      const gondola = obtenerCampo(item, ["GONDOLA", "Góndola", "GONDÓLA", "gondola"]);
+      const cara = obtenerCampo(item, ["CARA", "Cara", "cara"]);
+      const columna = obtenerCampo(item, ["COLUMNA", "Columna", "columna"]);
+      const fila = obtenerCampo(item, ["FILA", "Fila", "fila"]);
+      const slot = obtenerCampo(item, ["SLOT", "Slot", "slot"]);
+      const pos = obtenerCampo(item, ["POS", "Pos", "pos"]);
+
+      const card = document.createElement("div");
+      card.className = "result-card";
+      card.style.display = "block";
+
+      card.innerHTML = `
+        <div class="card-title">
+          <strong>Resultado #${index + 1}</strong>
+          <span class="badge">Inventario encontrado</span>
+        </div>
+
+        <div class="grid">
+          <div class="item"><div class="label">Inventario</div><div class="value">${inventario || "-"}</div></div>
+          <div class="item"><div class="label">Góndola</div><div class="value">${gondola || "-"}</div></div>
+          <div class="item"><div class="label">Cara</div><div class="value">${cara || "-"}</div></div>
+          <div class="item"><div class="label">Columna</div><div class="value">${columna || "-"}</div></div>
+          <div class="item"><div class="label">Fila</div><div class="value">${fila || "-"}</div></div>
+          <div class="item"><div class="label">Slot</div><div class="value">${slot || "-"}</div></div>
+          <div class="item"><div class="label">Pos</div><div class="value">${pos || "-"}</div></div>
+        </div>
+      `;
+
+      return card;
     }
 
     function buscarInventario() {
       const buscado = normalizar(inventarioInput.value);
 
+      resultsEl.innerHTML = "";
+      emptyStateEl.style.display = "none";
+      statsEl.style.display = "none";
+
       if (!buscado) {
-        statusEl.textContent = "⚠️ Ingresa un número de inventario";
-        statusEl.style.color = "#facc15";
-        card.style.display = "none";
+        statusEl.textContent = `✅ Base cargada: ${baseDatos.length} registros`;
+        statusEl.style.color = "#4ade80";
         return;
       }
 
-      const encontrado = baseDatos.find(item => {
-        const inv = normalizar(item.INVENTARIO);
+      const encontrados = baseDatos.filter(item => {
+        const inv = obtenerCampo(item, ["INVENTARIO", "Inventario", "inventario"]);
         return inv === buscado;
       });
 
-      if (!encontrado) {
+      if (encontrados.length === 0) {
         statusEl.textContent = "❌ No se encontró el inventario";
         statusEl.style.color = "#f87171";
-        card.style.display = "none";
+        emptyStateEl.style.display = "block";
         return;
       }
 
-      document.getElementById("rInventario").textContent = normalizar(encontrado.INVENTARIO);
-      document.getElementById("rGondola").textContent = normalizar(encontrado.GONDOLA);
-      document.getElementById("rCara").textContent = normalizar(encontrado.CARA);
-      document.getElementById("rColumna").textContent = normalizar(encontrado.COLUMNA);
-      document.getElementById("rFila").textContent = normalizar(encontrado.FILA);
-      document.getElementById("rSlot").textContent = normalizar(encontrado.SLOT);
-      document.getElementById("rPos").textContent = normalizar(encontrado.POS);
-
       statusEl.textContent = "✅ Inventario encontrado";
       statusEl.style.color = "#4ade80";
-      card.style.display = "block";
+
+      statsEl.textContent = `📊 Coincidencias encontradas: ${encontrados.length}`;
+      statsEl.style.display = "block";
+
+      encontrados.forEach((item, index) => {
+        resultsEl.appendChild(crearCard(item, index));
+      });
     }
 
     function limpiar() {
       inventarioInput.value = "";
-      card.style.display = "none";
+      resultsEl.innerHTML = "";
+      emptyStateEl.style.display = "none";
+      statsEl.style.display = "none";
       statusEl.textContent = `✅ Base cargada: ${baseDatos.length} registros`;
       statusEl.style.color = "#4ade80";
       inventarioInput.focus();
     }
+
+    let debounceTimer;
+    inventarioInput.addEventListener("input", function() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        buscarInventario();
+      }, 250);
+    });
 
     inventarioInput.addEventListener("keypress", function(e) {
       if (e.key === "Enter") buscarInventario();
