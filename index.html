@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventario App</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 700px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      text-align: center;
+    }
+
+    .sub {
+      text-align: center;
+      color: #cbd5e1;
+      margin-bottom: 22px;
+      font-size: 0.95rem;
+    }
+
+    .search-box {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    input {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-search {
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    .btn-clear {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .status {
+      min-height: 24px;
+      margin-bottom: 16px;
+      font-weight: bold;
+    }
+
+    .card {
+      display: none;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 18px;
+      margin-top: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+    }
+
+    .item {
+      background: rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .label {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
+    .value {
+      font-size: 1.1rem;
+      font-weight: bold;
+      word-break: break-word;
+    }
+
+    .footer {
+      margin-top: 18px;
+      text-align: right;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    @media (max-width: 600px) {
+      .search-box {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .app {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>📦 Sistema de Ubicación de Inventario</h1>
+    <div class="sub">Busca por número de inventario y encuentra su ubicación exacta</div>
+
+    <div class="search-box">
+      <input type="text" id="inventarioInput" placeholder="Escribe el número de inventario...">
+      <button class="btn-search" onclick="buscarInventario()">Buscar</button>
+      <button class="btn-clear" onclick="limpiar()">Limpiar</button>
+    </div>
+
+    <div class="status" id="status">Cargando base de datos...</div>
+
+    <div class="card" id="resultadoCard">
+      <div class="grid">
+        <div class="item"><div class="label">Inventario</div><div class="value" id="rInventario">-</div></div>
+        <div class="item"><div class="label">Góndola</div><div class="value" id="rGondola">-</div></div>
+        <div class="item"><div class="label">Cara</div><div class="value" id="rCara">-</div></div>
+        <div class="item"><div class="label">Columna</div><div class="value" id="rColumna">-</div></div>
+        <div class="item"><div class="label">Fila</div><div class="value" id="rFila">-</div></div>
+        <div class="item"><div class="label">Slot</div><div class="value" id="rSlot">-</div></div>
+        <div class="item"><div class="label">Pos</div><div class="value" id="rPos">-</div></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Desarrollado por Abner Maldonado • Asistido por una red neuronal avanzada
+    </div>
+  </div>
+
+  <script>
+    let baseDatos = [];
+    const statusEl = document.getElementById("status");
+    const card = document.getElementById("resultadoCard");
+    const inventarioInput = document.getElementById("inventarioInput");
+
+    async function cargarDatos() {
+      try {
+        const response = await fetch("data.json");
+        baseDatos = await response.json();
+
+        statusEl.textContent = `✅ Base cargada: ${baseDatos.length} registros`;
+        statusEl.style.color = "#4ade80";
+      } catch (error) {
+        statusEl.textContent = "❌ No se pudo cargar data.json";
+        statusEl.style.color = "#f87171";
+        console.error(error);
+      }
+    }
+
+    function normalizar(valor) {
+      if (valor === null || valor === undefined) return "";
+      return String(valor).trim().replace(/\.0$/, "");
+    }
+
+    function buscarInventario() {
+      const buscado = normalizar(inventarioInput.value);
+
+      if (!buscado) {
+        statusEl.textContent = "⚠️ Ingresa un número de inventario";
+        statusEl.style.color = "#facc15";
+        card.style.display = "none";
+        return;
+      }
+
+      const encontrado = baseDatos.find(item => {
+        const inv = normalizar(item.INVENTARIO);
+        return inv === buscado;
+      });
+
+      if (!encontrado) {
+        statusEl.textContent = "❌ No se encontró el inventario";
+        statusEl.style.color = "#f87171";
+        card.style.display = "none";
+        return;
+      }
+
+      document.getElementById("rInventario").textContent = normalizar(encontrado.INVENTARIO);
+      document.getElementById("rGondola").textContent = normalizar(encontrado.GONDOLA);
+      document.getElementById("rCara").textContent = normalizar(encontrado.CARA);
+      document.getElementById("rColumna").textContent = normalizar(encontrado.COLUMNA);
+      document.getElementById("rFila").textContent = normalizar(encontrado.FILA);
+      document.getElementById("rSlot").textContent = normalizar(encontrado.SLOT);
+      document.getElementById("rPos").textContent = normalizar(encontrado.POS);
+
+      statusEl.textContent = "✅ Inventario encontrado";
+      statusEl.style.color = "#4ade80";
+      card.style.display = "block";
+    }
+
+    function limpiar() {
+      inventarioInput.value = "";
+      card.style.display = "none";
+      statusEl.textContent = `✅ Base cargada: ${baseDatos.length} registros`;
+      statusEl.style.color = "#4ade80";
+      inventarioInput.focus();
+    }
+
+    inventarioInput.addEventListener("keypress", function(e) {
+      if (e.key === "Enter") buscarInventario();
+    });
+
+    cargarDatos();
+  </script>
+</body>
+</html>
